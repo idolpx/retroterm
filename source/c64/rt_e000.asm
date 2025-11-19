@@ -855,7 +855,7 @@ SPMUTE:
 DRIVES:
 !fill $08,$FF
 
-!src "rt_graphics.asm"
+!src "c64/rt_graphics.asm"
 
 EXTRAEND
 }

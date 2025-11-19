@@ -7,7 +7,7 @@ _sustart:
 !pseudopc $0B00{
 dosetup:
     +EnKernal a
-    ; LDA #%00011011		;2 Text mode
+    ; LDA #%00011011	;2 Text mode
     ; STA $D011			;4
 
     LDA	#%00000001		; Enable raster interrupt signals from VIC
@@ -584,7 +584,7 @@ GETIN = $FFE4
 ;   lda #>_filter
 ;   ldx #<_filter
 ;   ldy #38
-  ;Drop through
+    ;Drop through
 
 ; Main entry
 FILTERED_INPUT:
@@ -592,7 +592,7 @@ FILTERED_INPUT:
     STX .ficheck+1
     STA .ficheck+2
 
-  ;Zero characters received.
+    ;Zero characters received.
     LDA #$00
     STA _ficount
     +StringOut _cursor+1	; Print cursor
@@ -644,10 +644,10 @@ FILTERED_INPUT:
     BNE .figet
 
 .fidone
-   LDY _ficount
-   LDA #$00
-   STA fibuffer,y   ;Zero-terminate
-   RTS
+    LDY _ficount
+    LDA #$00
+    STA fibuffer,y   ;Zero-terminate
+    RTS
 
 ; Delete last character.
 .fidel

@@ -800,9 +800,9 @@ PrintBuffer
 .pb4                ; Insert byte into the voice buffer
 	CALL	NoChar		; Mute the print beep
 	CALL	GetFromPrBuffer	; Get byte from buffer
- 	CP 		&hFF		; Check for commands
- 	JR		z,.pb1
- 	JR		.pb0
+	CP 		&hFF		; Check for commands
+	JR		z,.pb1
+	JR		.pb0
 
 ;///////////////////////////////////////////////////////////////////////////////////
 ; Get a character from the print buffer
@@ -5045,8 +5045,8 @@ IF IFACE = 56
 ENDIF
 ; Charset
 CHRSET:
-	incbin "chrset.bin"	;256 caracteres
+	incbin "msx/chrset.bin"	;256 caracteres
 ;Splash screen
 SPLASH:
-	incbin "retrologo.mseq"
+	incbin "msx/retrologo.mseq"
 	DB &h00
