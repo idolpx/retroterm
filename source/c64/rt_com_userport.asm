@@ -1,6 +1,5 @@
 
 !if _HARDTYPE_ = 56 {
-
 !ifdef _SYNTH_ {
 USintDet:
     STA	TXBYTE		; Store .A in TXBYTE

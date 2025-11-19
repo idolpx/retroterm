@@ -1,0 +1,393 @@
+
+!if _HARDTYPE_ = 3347 {
+
+;------------ Send Byte ----------------------------------------------------------------
+
+SendByte
+    TAX
+-	LDA $D012		; Wait for a rasterline right after a badline
+    AND #%00000111
+    CMP #$04
+    BNE -
+    TXA
+
+_SendByte			; Alternative entry point, for use with disabled screen
+    STA	TXBYTE		; Store .A in TXBYTE
+    LDA	$DD00		; Get PRA (puerto A, CIA2)
+    AND	#$FB		; Set TX to 0 (start bit)
+    TAX				; And copy to .X
+SendStart
+    STA	$DD00		; *** start bit starts here ***
+;---------------------------------------------------------------------------------------
+CalcB0
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 0 to the carry flag
+    BCS	Bit0Is1		; 2 if CARRY=1 continue on Bit0Is1
+Bit0Is0
+    JMP	SendB0		; 3 if CARRY=0, continue on SendB0
+Bit0Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB0
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 0 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB1
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 1 to the carry flag
+    BCS	Bit1Is1		; 2 i CARRY=1 continue on Bit1Is1
+Bit1Is0
+    JMP	SendB1		; 3 if CARRY=0, continue on SendB1
+Bit1Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB1
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 1 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB2
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 2 to the carry flag
+    BCS	Bit2Is1		; 2 if CARRY=1 continue on Bit2Is1
+Bit2Is0
+    JMP	SendB2		; 3 if CARRY=0, continue on SendB2
+Bit2Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB2
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 2 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB3
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 3 to the carry flag
+    BCS	Bit3Is1		; 2 if CARRY=1 continue on Bit3Is1
+Bit3Is0
+    JMP	SendB3		; 3 if CARRY=0, continue on SendB3
+Bit3Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB3
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 3 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB4
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 4 to the carry flag
+    BCS	Bit4Is1		; 2 if CARRY=1 continue on Bit4Is1
+Bit4Is0
+    JMP	SendB4		; 3 if CARRY=0, continue on SendB4
+Bit4Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB4
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 4 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB5
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 5 to the carry flag
+    BCS	Bit5Is1		; 2 if CARRY=1 continue on Bit5Is1
+Bit5Is0
+    JMP	SendB5		; 3 if CARRY=0, continue on SendB5
+Bit5Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB5
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 5 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB6
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 C, para habilitar el RS232
+    BCS Bit6Is1		; 2 if CARRY=1 continue on Bit6is1
+Bit6Is0
+    JMP SendB6		; 3 if CARRY=0, continue on SendB6
+Bit6Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB6
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 6 starts here ***
+;---------------------------------------------------------------------------------------
+CalcB7
+    TXA				; 2 Get port A value back to .A
+    ROR	TXBYTE		; 6 Copy TXBYTE bit 7 to the carry flag
+    BCS	Bit7Is1		; 2 if CARRY=1 continue on Bit7Is1
+Bit7Is0
+    JMP	SendB7		; 3 if CARRY=0, continue on SendB7
+Bit7Is1				; 1 One extra clock cycle if branching here
+    ORA	#$04		; 2 Set .A bit 2
+SendB7
+    STA	$DD00		; 4 Write port A
+                    ; *** bit 7 starts here ***
+;---------------------------------------------------------------------------------------
+CalcStop
+    TXA				; 2 Get port A value back to .A
+    ORA	#$04		; 2 Set .A bit 2
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+SendStop
+    STA	$DD00		; 4 *** stop bit starts here ***
+;---------------------------------------------------------------------------------------
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+    NOP				; 2
+    
+    ;NOP			;<-
+    ;NOP
+    
+    RTS
+
+;---------------------------------------------------------------------------------------
+
+;///////////////////////////////////////////////////////////////////////////////////
+; ReadByte, receive a character and store it in RXBYTE
+;---------------------------------------------------------------------------------------
+
+ReadByte
+    LDA	FLAGS1		; Ignore reception if the terminal is initializing
+    AND	#%00000010
+    BEQ	+
+    JMP	CancelRX
+readbytef
++	LDA	$DD0D		; 4 Clear the interrupt flags (CIA2: NMI)
+    LDA	#$90		; 2 Enable interrupts (NMI) by FLAG2
+    STA	$DD0D		; 4
+    LDY	#$04
+rb1h
+    LDA	#$00		; 2 Set timer A to 64 ($0040) microseconds
+    STA	$DC05		; 4
+rb1l
+    LDA	#$45		; 2
+    STA	$DC04		; 4
+    LDA	#$19		; 2 Force load and start timer A
+    STA	$DC0E		; 4
+    LDA	#$06		; 2 Set RTS to 1 (and DTR to 1, enabling RS232)
+    STA	$DD01		; 4
+WaitStrt1
+    LDA	$DC0D		; 4 If timer A has not elapsed
+    AND	#$01		; 2
+    BEQ	WaitStrt1	; 2 loop to WaitStrt and wait for the start bit
+    STY	$DD01		; 4 Set RTS to 0 (and keep DTR enabled)
+    LDA	#$07		; 2 Set timer A to 2000 ($07D0) microseconds
+    STA	$DC05		; 4
+    LDA	#$D0		; 2	<<<<<
+    STA	$DC04		; 4
+    LDA	#$19		; 2 Force load and start timer A
+    STA	$DC0E		; 4
+WaitStrt2
+    LDA	$DC0D		; 4 If timer A has not elapsed
+    AND	#$01		; 2
+    BEQ	WaitStrt2	; 2 loop to WaitStrt and wait for the start bit
+CancelRX
+    LDA	#$10		; 2 Disable interrupt (NMI) by FLAG2
+    STA	$DD0D		; 4
+    LDA	#$04		; 2 Set RTS to 0 (and keep DTR enabled)
+    STA	$DD01		; 4
+    LDA	#$18		; 2 Stop timer A
+    STA	$DC0E		; 4
+    LDA	$DC0D		; 4 Clear CIA1 interrupt flags
+    LDA	#$00		; 2 Store 0 in RXBYTE
+    STA	RXBYTE		; 4
+    CLC				; 2 Clear the carry flag (no reception)
+    RTS				; 6
+
+ReadByteLong		; Waits a longer time for the 1st character of the frame
+    ;LDA	FLAGS1	; Ignore reception if the terminal is initializing
+    ;AND	#%00000010
+    ;BEQ	+
+    ;JMP	CancelRX
++	LDA	$DD0D		; 4 Clear the interrupt flags (CIA2: NMI)
+    LDA	#$90		; 2 Enable interrupt (NMI) by FLAG2
+    STA	$DD0D		; 4
+    LDY	#$04
+    LDA	#$40		; 2 Set timer A to 16384 ($4000) microseconds
+    STA	$DC05		; 4
+    LDA	#$01		; 2
+    STA	$DC04		; 4
+    ;LDA #$D0
+    ;STA $DC05
+    LDA	#$19		; 2 Force load and start timer A
+    STA	$DC0E		; 4
+    LDA	#$06		; 2 Set RTS to 1 (and DTR to 1, enabling RS232)
+    STA	$DD01		; 4
+    BNE WaitStrt1
+
+; NMI routine
+StartBit			;
+    ;NOP
+    ;NOP
+    ;SEI
+    STY	$DD01		; 4 Set RTS to 0 (keep DTR enabled)
+    EOR $02			; 3
+    NOP				; 2
+    NOP				; 2
+ReadB0
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB1
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB2
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    JMP	*+3			; 3 Waste 3 clock cycles
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB3
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB4
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB5
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    JMP	*+3			; 3 Waste 3 clock cycles
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB6
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    JMP	*+3			; 3 Waste 3 clock cycles
+ReadB7
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    PLA				; 4 Remove the NMI call from the stack
+    PLA				; 4
+    PLA				; 4
+    LDA	#$18		; 2 Stop timer A
+    STA	$DC0E		; 4
+    LDA	$DC0D		; 4 Clear CIA1 interrupt flags
+    SEC				; 2 Set the carry flag (character received)
+    ;CLI
+    RTS				; 6
+
+
+;//////////////////////////////////////////////////////////////////////////////////////////
+; TurboRX, receives a byte stream and plays it as nibbles through the SID volume register
+;------------------------------------------------------------------------------------------
+
+TurboRX
+    LDA	#$00		; Set the keyboard matrix for direct reading
+    STA	$DC03		; port b ddr (input)
+    LDX	#$FF
+    STX	$DC02		; port a ddr (output)
+    STA	$DC00
+
+    LDA	#$06		; 2 Set RTS to 1 (and DTR to 1)
+    STA	$DD01		; 4
+TurboLoop
+    LDA	#$01		; 2 Wait for the start bit
+TRXWaitSt			; 1 extra cycle if coming from the BNE
+    BIT	$DD01		; 4 Text port B bit 0 (RX)
+    BNE	TRXWaitSt	; 2 Loop if there's no start bit yet
+
+    TXA				; 2
+    AND	#$0F		; 2
+    STA	SIDREG + 24	; 4 Play nibble
+
+    TXA				; 2
+    ROR				; 2
+    ROR				; 2
+    ROR				; 2
+    TAX				; 2
+
+TurboB0				; 1 One extra clock cycle if branching here
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    TXA				; 2
+    ROR				; 2
+    TAX				; 2 
+TurboB1
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    NOP				; 2
+TurboB2
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    ;NOP			; 2
+    TXA				; 2
+    AND	#$0F		; 2
+    TAX				; 2 
+TurboB3
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    TXA				; 2
+    STA	$D020		; 4 Change border color
+TurboB4
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+
+    STX	SIDREG + 24	; 4 Play the nibble
+TurboB5
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    NOP				; 2 
+    NOP				; 2
+TurboB6
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    NOP				; 2
+    JMP	*+3			; 3 Waste 3 clock cycles
+TurboB7
+    LDA	$DD01		; 4 Load port B into .A
+    ROR				; 2 Copy bit 0 (RX) to the CARRY flag
+    ROR	RXBYTE		; 6 Push the CARRY flag into RXBYTE's MSB
+    LDA	RXBYTE		; 4 Load received character into .A
+    BEQ	TurboExit	; 2/3 Exit routine if received character was $00
+    TAX				; 2
+    BIT	$DC01		; 4 Check keyboard
+    BMI	TurboLoop	; 4/2 Loop if not cancelled
+
+; Send cancel character
+    LDA	#$01		; 2 Wait for the start bit
+TRXSend
+    BIT	$DD01		; 4 Check port B bit 0 (RX)
+    BNE	TRXSend		; 2 if RX = 1 (no start bit) loop to TRXSend
+    ; Start bit
+    LDA	$DD00		; 4 Read PRA (port A, CIA2)
+    AND	#$FB		; 2 Set TX to 0 (start bit)
+    STA	$DD00		; 4 Write port A (start bit)
+    JMP	*+3			; 3 Waste 3 clock cycles
+    LDA	$DD00		; 4 Read PRA wasting 4 cycles
+    LDA	$DD00		; 4 Read PRA (port A, CIA2)
+    ORA	#$04		; 2 Set .A bit 2
+    STA	$DD00		; 4 Write port A (start bit ends here)
+    ; Data
+    LDY	#27			; 2
+TRXDelay			; Waste time to send $00
+    DEY				; 2
+    BNE	TRXDelay	; 2 (+1 if branching to TRXDelay)
+    LDA	#$FF		; Disable keyboard reading
+    STA	$DC00
+    JMP	TurboLoop	; 3 Loop back to play routine
+TurboExit			; Exit
+    LDA	#$04		; 2 Set RTS to 0 (Keep DTR on 1)
+    STA	$DD01		; 4
+    RTS
+}

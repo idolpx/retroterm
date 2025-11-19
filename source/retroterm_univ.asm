@@ -32,6 +32,8 @@
 
 !ifndef _HARDTYPE_{
     _HARDTYPE_ = 56     ;Hardware type to compile for:
+                        ; 3348 = Meatloaf Userport
+                        ; 3347 = Meatloaf IEC
                         ; 1541 = Ultimate Swiftlink
                         ; 232 = Turbo232
                         ; 38  = Swiftlink
@@ -41,8 +43,12 @@
 !if _HARDTYPE_ != 56 {
     !if _HARDTYPE_ != 232 {
         !if _HARDTYPE_ != 38 {
-            !if _HARDTYPE_ != 1541{
-                !serious "UNKNOWN HARDWARE TYPE"
+            !if _HARDTYPE_ != 1541 {
+                !if _HARDTYPE_ != 3347 {
+                    !if _HARDTYPE_ != 3348 {
+                        !serious "UNKNOWN HARDWARE TYPE"
+                    }
+                }
             }
         }
     }
