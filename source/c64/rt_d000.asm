@@ -22,6 +22,10 @@ CSIZE		= $58
 SOURCEPTR 	= $FB
 DESTPTR		= $FD
 
+; List of detected drives. Filled at first startup
+DRIVES:
+!fill $08,$FF
+
 _MemCpy
 --	LDY #$00
 -	LDA (SOURCEPTR),Y
